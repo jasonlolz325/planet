@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edgerunner Clicker — Night City</title>
+<style>
+:root{--pink:#ff2e88;--cyan:#24f4ff;--gold:#ffd166;--bg:#090b16;--panel:#12182a;--muted:#93a2bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#26304f 0,#090b16 48%);color:#f4f7ff;font:16px/1.45 system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 5vw;border-bottom:1px solid #29324b;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:1000;letter-spacing:2px;font-size:clamp(20px,4vw,30px)}.logo span{color:var(--pink);text-shadow:0 0 18px #ff2e8877}
+.tag{color:var(--cyan);font-size:12px;letter-spacing:3px}
+main{max-width:1180px;margin:auto;padding:24px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.panel{background:linear-gradient(145deg,#171e33ee,#0e1425ee);border:1px solid #34415d;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0005}
+h2{margin:0 0 14px;font-size:18px;letter-spacing:1px} .muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#080d1b;border:1px solid #27334e;border-radius:12px;padding:12px}.stat b{display:block;color:var(--gold);font-size:22px}
+.hero{min-height:310px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#171c37,#27122d);border-radius:14px;border:1px solid #4a3158}
+.hero:before,.hero:after{content:"";position:absolute;width:180%;height:2px;background:var(--cyan);opacity:.18;transform:rotate(-22deg)}.hero:after{transform:rotate(22deg);background:var(--pink)}
+.runner{font-size:100px;filter:drop-shadow(0 0 20px #ff2e8888);cursor:pointer;user-select:none;transition:transform .08s;z-index:1}.runner:active{transform:scale(.92)}
+.clickbtn{background:linear-gradient(90deg,var(--pink),#a83cff);border:0;border-radius:10px;padding:13px 22px;color:white;font-weight:900;cursor:pointer;box-shadow:0 0 22px #ff2e8855}.clickbtn:hover{filter:brightness(1.15)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar{height:14px;background:#080d1b;border-radius:20px;overflow:hidden;border:1px solid #39445c;margin:9px 0}.fill{height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .2s}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #29334b}.item:last-child{border:0}.item button,.smallbtn{background:#1d2942;color:#fff;border:1px solid #435574;border-radius:8px;padding:8px 11px;cursor:pointer;font-weight:700}.item button:disabled{opacity:.35;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;background:#0b1120;color:#aebbd1;border:1px solid #33415c;padding:9px;border-radius:9px;cursor:pointer}.tabs button.active{color:white;border-color:var(--cyan);box-shadow:0 0 12px #24f4ff33}
+.bossface{font-size:64px;text-align:center;margin:8px}.bossname{color:var(--pink);font-weight:900;font-size:20px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#101a2d;border:1px solid var(--cyan);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+footer{text-align:center;color:#66748e;padding:18px;font-size:12px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:14px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">EDGERUNNER <span>CLICKER</span></div><div class="tag">NIGHT CITY // MAKE YOUR NAME</div></div><button class="smallbtn" id="reset">Reset save</button></header>
+<main>
+<section class="panel">
+<h2>YOUR STREET CRED</h2><div class="stats">
+<div class="stat"><span class="muted">Eddies</span><b id="cash">0</b></div><div class="stat"><span class="muted">Damage / click</span><b id="damage">1</b></div><div class="stat"><span class="muted">Crew / sec</span><b id="dps">0</b></div></div>
+<div class="hero"><div><div class="tag">CURRENT RUNNER</div><div class="runner" id="runner" title="Click to attack">🦾</div><button class="clickbtn" id="attack">JACK IN & ATTACK</button><p class="muted" id="quip">One more gig. One more legend.</p></div></div>
+<div style="margin-top:18px"><div class="row"><b id="bossTitle">STREET THREAT</b><span class="muted" id="hpText">100 / 100 HP</span></div><div class="bar"><div class="fill" id="hpBar"></div></div><div class="row"><span class="muted" id="bossDesc">A local gang is testing you.</span><span class="muted" id="kills">Bosses cleared: 0</span></div></div>
+</section>
+<section class="panel">
+<div class="tabs"><button class="active" data-tab="shop">CYBERWARE</button><button data-tab="crew">CREW</button><button data-tab="bosses">BOSSES</button></div>
+<div id="shop"></div><div id="crew" hidden></div><div id="bosses" hidden></div>
+</section>
+<section class="panel" style="grid-column:1/-1"><div class="row"><div><h2>EDGERUNNER PROGRESS</h2><div class="muted">Build your rep, upgrade your chrome, take down the big leagues.</div></div><div class="tag" id="level">REP LEVEL 1</div></div><div class="bar"><div class="fill" id="xpbar" style="width:0%"></div></div><div class="row"><span class="muted" id="xptext">0 / 100 REP</span><span class="muted">Autosave enabled</span></div></section>
+</main><div class="toast" id="toast"></div><footer>Fan-made clicker game • Original interface art • Progress saves in this browser</footer>
+<script>
+const bosses=[
+{name:"Maelstrom Enforcer",face:"🔴",hp:100,reward:60,desc:"A chrome-heavy gang bruiser."},
+{name:"Cyberpsycho",face:"🧠",hp:650,reward:350,desc:"A dangerous merc pushed past the edge."},
+{name:"Militech War Machine",face:"🤖",hp:4200,reward:2200,desc:"Corporate hardware with a serious attitude."},
+{name:"Adam Smasher",face:"☠️",hp:24000,reward:15000,desc:"The ultimate Night City nightmare."}
+];
+const upgrades=[
+{id:"arm",name:"Gorilla Arms",desc:"+2 damage per click",base:25,owned:0,kind:"damage",amount:2,emoji:"💪"},
+{id:"sandy",name:"Sandevistan Tune-up",desc:"+8 damage per click",base:160,owned:0,kind:"damage",amount:8,emoji:"⚡"},
+{id:"optic",name:"Kiroshi Optics",desc:"+25% click damage",base:500,owned:0,kind:"mult",amount:0.25,emoji:"👁️"},
+{id:"monowire",name:"Monowire",desc:"+35 damage per click",base:1200,owned:0,kind:"damage",amount:35,emoji:"🧵"}
+];
+const crew=[
+{id:"lucy",name:"Netrunner",desc:"Passive 3 damage/sec",base:90,owned:0,dps:3,emoji:"💻"},
+{id:"rebecca",name:"Solo Gunner",desc:"Passive 12 damage/sec",base:420,owned:0,dps:12,emoji:"🔫"},
+{id:"maine",name:"Heavy Solo",desc:"Passive 55 damage/sec",base:1800,owned:0,dps:55,emoji:"🦾"}
+];
+let s={cash:0,kills:0,boss:0,hp:100,maxhp:100,xp:0,level:1,upgrades:{},crew:{},mult:1};
+const $=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString();
+function load(){try{let v=JSON.parse(localStorage.getItem("edgerunnerSave"));if(v)s={...s,...v,upgrades:v.upgrades||{},crew:v.crew||{}}}catch(e){};let b=bosses[Math.min(s.boss,bosses.length-1)];s.maxhp=b.hp;s.hp=Math.min(s.hp||b.hp,b.hp);if(s.boss>=bosses.length){s.boss=bosses.length-1;s.hp=s.maxhp}}
+function save(){localStorage.setItem("edgerunnerSave",JSON.stringify(s))}
+function count(group,id){return group[id]||0}
+function damage(){let flat=1;upgrades.forEach(u=>flat+=count(s.upgrades,u.id)*u.amount);return Math.floor(flat*s.mult)}
+function dps(){return crew.reduce((a,c)=>a+count(s.crew,c.id)*c.dps,0)}
+function cost(x){return Math.floor(x.base*Math.pow(1.55,count(x.kind==="damage"||x.kind==="mult"?s.upgrades:s.crew,x.id)))}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1400)}
+function hit(n){if(s.boss>=bosses.length)return;s.hp-=n;if(s.hp<=0){let b=bosses[s.boss];s.cash+=b.reward;s.xp+=Math.floor(b.reward/2);s.kills++;s.boss++;if(s.boss>=bosses.length){s.boss=bosses.length-1;s.hp=bosses[s.boss].hp;toast("NIGHT CITY LEGEND! Final boss defeated!")}else{s.maxhp=bosses[s.boss].hp;s.hp=s.maxhp;toast("Boss down! +"+b.reward+" eddies")};checkLevel()}save();render()}
+function checkLevel(){while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;toast("REP LEVEL UP! "+s.level)}}
+function buy(x,type){let group=type==="crew"?s.crew:s.upgrades,c=cost(x);if(s.cash<c)return; s.cash-=c;group[x.id]=count(group,x.id)+1;if(x.kind==="mult")s.mult+=x.amount;save();render()}
+function render(){let b=bosses[s.boss];$("cash").textContent=fmt(s.cash);$("damage").textContent=fmt(damage());$("dps").textContent=fmt(dps());$("bossTitle").textContent=b.name.toUpperCase();$("bossDesc").textContent=b.desc;$("hpText").textContent=fmt(s.hp)+" / "+fmt(s.maxhp)+" HP";$("hpBar").style.width=Math.max(0,s.hp/s.maxhp*100)+"%";$("kills").textContent="Bosses cleared: "+s.kills;$("runner").textContent=b.face;$("level").textContent="REP LEVEL "+s.level;$("xptext").textContent=fmt(s.xp)+" / "+fmt(s.level*100)+" REP";$("xpbar").style.width=s.xp/(s.level*100)*100+"%";
+$("shop").innerHTML=upgrades.map(x=>{let c=cost(x);return '<div class="item"><div><b>'+x.emoji+' '+x.name+'</b><div class="muted">'+x.desc+' • Owned: '+count(s.upgrades,x.id)+'</div></div><button '+(s.cash<c?'disabled':'')+' data-buy="'+x.id+'">⬆ '+fmt(c)+'</button></div>'}).join("");
+$("crew").innerHTML=crew.map(x=>{let c=cost(x);return '<div class="item"><div><b>'+x.emoji+' '+x.name+'</b><div class="muted">'+x.desc+' • Owned: '+count(s.crew,x.id)+'</div></div><button '+(s.cash<c?'disabled':'')+' data-crew="'+x.id+'">Hire '+fmt(c)+'</button></div>'}).join("");
+$("bosses").innerHTML=bosses.map((x,i)=>'<div class="item"><div><b>'+x.face+' '+x.name+'</b><div class="muted">'+(i<s.boss?'DEFEATED':i===s.boss?'CURRENT TARGET':'LOCKED')+'</div></div><span class="muted">'+fmt(x.hp)+' HP</span></div>').join("");
+}
+function attack(){hit(damage())}
+$("attack").onclick=attack;$("runner").onclick=attack;
+document.addEventListener("click",e=>{let id=e.target.dataset.buy;if(id)buy(upgrades.find(x=>x.id===id),"shop");id=e.target.dataset.crew;if(id)buy(crew.find(x=>x.id===id),"crew")});
+document.querySelectorAll(".tabs button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===btn));["shop","crew","bosses"].forEach(id=>$(id).hidden=id!==btn.dataset.tab)});
+$("reset").onclick=()=>{if(confirm("Erase your Night City save and start over?")){localStorage.removeItem("edgerunnerSave");location.reload()}};
+load();render();setInterval(()=>{if(dps()>0)hit(dps());},1000);setInterval(save,5000);
+</script></body></html>
